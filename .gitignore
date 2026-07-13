@@ -1,0 +1,16 @@
+# VS Code
+.vscode/
+
+# CPH Extension
+.cph/
+
+# Executables
+*.exe
+
+# Object files
+*.o
+*.obj
+
+# Windows files
+Thumbs.db
+Desktop.ini

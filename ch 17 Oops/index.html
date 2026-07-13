@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chapter 5 — Interaction Modeling | IT-4005 OOMD</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=Sora:wght@300;400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #0d0f14;
+  --bg2:      #13161e;
+  --bg3:      #1a1e2a;
+  --bg4:      #21263a;
+  --line:     #2a2f45;
+  --accent:   #4f8eff;
+  --accent2:  #a78bfa;
+  --accent3:  #34d399;
+  --accent4:  #fbbf24;
+  --accent5:  #f472b6;
+  --text:     #e2e8f8;
+  --text2:    #8a93b4;
+  --text3:    #555e82;
+  --radius:   10px;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'Sora', sans-serif;
+  --serif:    'Fraunces', serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.75;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+nav#sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2rem;
+}
+.nav-header {
+  padding: 1.6rem 1.4rem 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.nav-header .course-code {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .15em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.nav-header h1 {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+.nav-header .sub {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 4px;
+}
+.nav-section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 1.2rem 1.4rem .4rem;
+}
+nav#sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: .45rem 1.4rem;
+  font-size: 12.5px;
+  color: var(--text2);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: all .15s;
+}
+nav#sidebar a:hover,
+nav#sidebar a.active {
+  color: var(--text);
+  background: rgba(79,142,255,.08);
+  border-left-color: var(--accent);
+}
+nav#sidebar a .dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+  transition: background .15s;
+}
+nav#sidebar a:hover .dot,
+nav#sidebar a.active .dot { background: var(--accent); }
+
+/* ── MAIN ── */
+main {
+  margin-left: 240px;
+  padding: 0;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+  padding: 3.5rem 3.5rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79,142,255,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 200px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(167,139,250,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.2rem;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+}
+.chip-blue { color: var(--accent); border-color: rgba(79,142,255,.4); background: rgba(79,142,255,.08); }
+.chip-purple { color: var(--accent2); border-color: rgba(167,139,250,.4); background: rgba(167,139,250,.08); }
+.chip-green { color: var(--accent3); border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.08); }
+.chip-amber { color: var(--accent4); border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.08); }
+.chip-pink { color: var(--accent5); border-color: rgba(244,114,182,.4); background: rgba(244,114,182,.08); }
+.hero h2 {
+  font-family: var(--serif);
+  font-size: 2.8rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  color: var(--text);
+  margin-bottom: .8rem;
+}
+.hero h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-desc {
+  color: var(--text2);
+  font-size: 14px;
+  max-width: 640px;
+  margin-bottom: 1.8rem;
+  line-height: 1.7;
+}
+.hero-meta {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.meta-item { font-size: 12px; color: var(--text3); }
+.meta-item strong { color: var(--text2); font-weight: 600; }
+
+/* ── CONTENT AREA ── */
+.content {
+  padding: 2.5rem 3.5rem 5rem;
+  max-width: 960px;
+}
+
+/* ── SECTIONS ── */
+section {
+  margin-bottom: 4rem;
+  scroll-margin-top: 80px;
+}
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: .5rem;
+}
+section h2 {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 1rem;
+  letter-spacing: -.02em;
+}
+section h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 1.8rem 0 .6rem;
+}
+section h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 1.2rem 0 .4rem;
+  font-family: var(--mono);
+  letter-spacing: .05em;
+}
+section p {
+  color: var(--text2);
+  margin-bottom: .8rem;
+  font-size: 14px;
+}
+section ul, section ol {
+  color: var(--text2);
+  font-size: 14px;
+  padding-left: 1.4rem;
+  margin-bottom: .8rem;
+}
+section li { margin-bottom: .3rem; }
+section li strong { color: var(--text); }
+
+/* ── DIVIDER ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 2.5rem 0;
+}
+
+/* ── HIGHLIGHT BOX ── */
+.box {
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: 1.2rem 0;
+  border-left: 3px solid;
+  font-size: 13.5px;
+}
+.box-blue  { background: rgba(79,142,255,.07); border-color: var(--accent);  color: #a3c0ff; }
+.box-green { background: rgba(52,211,153,.07); border-color: var(--accent3); color: #6ee7b7; }
+.box-amber { background: rgba(251,191,36,.07); border-color: var(--accent4); color: #fcd34d; }
+.box-purple{ background: rgba(167,139,250,.07);border-color: var(--accent2); color: #c4b5fd; }
+.box-pink  { background: rgba(244,114,182,.07);border-color: var(--accent5); color: #f9a8d4; }
+.box-title { font-weight: 600; margin-bottom: .4rem; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-family: var(--mono); }
+
+/* ── CODE BLOCK ── */
+.code-wrap {
+  position: relative;
+  margin: 1.2rem 0;
+}
+.code-label {
+  position: absolute;
+  top: 0; right: 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  background: var(--bg3);
+  border-bottom-left-radius: 6px;
+  border-top-right-radius: var(--radius);
+  padding: 4px 10px;
+}
+pre {
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.25rem 1.25rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.kw  { color: #c678dd; }
+.ty  { color: #61afef; }
+.fn  { color: #e5c07b; }
+.str { color: #98c379; }
+.cm  { color: var(--text3); font-style: italic; }
+.num { color: #d19a66; }
+
+/* ── CARDS GRID ── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 1.2rem 0;
+}
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  transition: border-color .18s;
+}
+.card:hover { border-color: var(--accent); }
+.card-icon {
+  font-size: 20px;
+  margin-bottom: .5rem;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: .3rem;
+}
+.card-desc {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.55;
+}
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; margin: 1.2rem 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+thead tr { background: var(--bg3); }
+th {
+  padding: 9px 14px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  border-bottom: 1px solid var(--line);
+}
+td {
+  padding: 9px 14px;
+  color: var(--text2);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+/* ── DIAGRAM SVG WRAPPER ── */
+.diagram {
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin: 1.4rem 0;
+  overflow-x: auto;
+}
+.diagram-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 1rem;
+}
+svg { display: block; max-width: 100%; }
+
+/* ── STEP LIST ── */
+.step-list { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.step-list > li {
+  counter-increment: step;
+  position: relative;
+  padding: .8rem 1rem .8rem 3rem;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  color: var(--text2);
+  transition: border-color .18s;
+}
+.step-list > li:hover { border-color: var(--accent); }
+.step-list > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  background: rgba(79,142,255,.15);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.step-list > li strong { color: var(--text); }
+
+/* ── STEREOTYPE CARDS ── */
+.stereos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 1.2rem 0; }
+.stereo {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  padding: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+.stereo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .06;
+}
+.stereo-boundary::before { background: var(--accent); }
+.stereo-entity::before   { background: var(--accent3); }
+.stereo-control::before  { background: var(--accent4); }
+.stereo-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  margin-bottom: .5rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  display: inline-block;
+  font-style: italic;
+}
+.stereo-boundary .stereo-tag { background: rgba(79,142,255,.15); color: var(--accent); border: 1px solid rgba(79,142,255,.3); }
+.stereo-entity   .stereo-tag { background: rgba(52,211,153,.15); color: var(--accent3); border: 1px solid rgba(52,211,153,.3); }
+.stereo-control  .stereo-tag { background: rgba(251,191,36,.15); color: var(--accent4); border: 1px solid rgba(251,191,36,.3); }
+.stereo-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: .3rem; }
+.stereo-desc { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+/* ── QUIZ ── */
+#quiz-section {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 2rem;
+  margin-top: 2rem;
+}
+.quiz-q {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+.quiz-options { list-style: none; padding: 0; margin: 0 0 1rem; }
+.quiz-options li {
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .6rem 1rem;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .18s;
+}
+.quiz-options li:hover { border-color: var(--accent); color: var(--text); }
+.quiz-options li.correct { border-color: var(--accent3); background: rgba(52,211,153,.08); color: var(--accent3); }
+.quiz-options li.wrong   { border-color: #f87171; background: rgba(248,113,113,.08); color: #f87171; }
+.quiz-feedback {
+  font-size: 13px;
+  margin-bottom: 1rem;
+  min-height: 20px;
+  color: var(--accent3);
+}
+.quiz-btn {
+  background: var(--bg4);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .5rem 1.2rem;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all .18s;
+}
+.quiz-btn:hover { border-color: var(--accent); color: var(--accent); }
+.quiz-score { font-family: var(--mono); font-size: 13px; color: var(--text3); margin-left: 1rem; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--line); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 800px) {
+  nav#sidebar { display: none; }
+  main { margin-left: 0; }
+  .hero { padding: 2rem 1.5rem 1.5rem; }
+  .hero h2 { font-size: 2rem; }
+  .content { padding: 1.5rem 1.5rem 4rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<nav id="sidebar">
+  <div class="nav-header">
+    <div class="course-code">IT-4005 &nbsp;|&nbsp; Module 5</div>
+    <h1>Interaction Modeling</h1>
+    <div class="sub">IIIT Bhopal · 4th Semester</div>
+  </div>
+
+  <div class="nav-section-label">Contents</div>
+  <a href="#overview"    class="active"><span class="dot"></span>Overview</a>
+  <a href="#use-cases">  <span class="dot"></span>Use Case Models</a>
+  <a href="#actors">     <span class="dot"></span>Actors &amp; Use Cases</a>
+  <a href="#description"><span class="dot"></span>Use Case Description</a>
+  <a href="#guidelines"> <span class="dot"></span>Guidelines</a>
+  <a href="#relationships"><span class="dot"></span>Use Case Relationships</a>
+  <a href="#include">    <span class="dot"></span>Include Relationship</a>
+  <a href="#extend">     <span class="dot"></span>Extend Relationship</a>
+  <a href="#generalization"><span class="dot"></span>Generalization</a>
+  <a href="#sequence">   <span class="dot"></span>Sequence Models</a>
+  <a href="#scenarios">  <span class="dot"></span>Scenarios</a>
+  <a href="#seq-diagrams"><span class="dot"></span>Sequence Diagrams</a>
+  <a href="#concurrent"> <span class="dot"></span>Concurrent Processes</a>
+  <a href="#activity">   <span class="dot"></span>Activity Models</a>
+  <a href="#notation">   <span class="dot"></span>Activity Notation</a>
+  <a href="#swimlanes">  <span class="dot"></span>Swimlanes</a>
+  <a href="#cpp">        <span class="dot"></span>C++ Code Examples</a>
+  <a href="#quiz">       <span class="dot"></span>Practice Quiz</a>
+</nav>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-top">
+    <span class="chip chip-blue">Module 5</span>
+    <span class="chip chip-purple">IT-4005</span>
+    <span class="chip chip-green">OOMD</span>
+  </div>
+  <h2><em>Interaction</em> Modeling</h2>
+  <p class="hero-desc">
+    Interaction Modeling describes how objects in a system <strong>communicate and collaborate</strong> to fulfil system functionality.
+    It consists of three complementary views: <strong>Use Case Models</strong>, <strong>Sequence Models</strong>, and <strong>Activity Models</strong>.
+  </p>
+  <div class="hero-meta">
+    <div class="meta-item"><strong>Course:</strong> Object Oriented Design &amp; Modelling</div>
+    <div class="meta-item"><strong>Code:</strong> IT-4005</div>
+    <div class="meta-item"><strong>Semester:</strong> 4th, B.Tech IT</div>
+    <div class="meta-item"><strong>Reference:</strong> Blaha &amp; Rumbaugh, OMD with UML 2e</div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<section id="overview">
+  <div class="section-label">Introduction</div>
+  <h2>Overview of the Three Models</h2>
+  <p>
+    Object-Oriented Modeling uses three complementary models to describe a system.
+    Together they give a <em>complete</em> picture: structure, behavior over time, and collaboration.
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🗂️</div>
+      <div class="card-title">Class Model</div>
+      <div class="card-desc">Describes the <strong>objects</strong> in a system and their static relationships (associations, inheritance, aggregation).</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">State Model</div>
+      <div class="card-desc">Describes the <strong>life cycles</strong> of individual objects — how they respond to events and change state over time.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💬</div>
+      <div class="card-title">Interaction Model</div>
+      <div class="card-desc">Describes how objects <strong>interact</strong> — the sequence of messages and activities that deliver system functionality.</div>
+    </div>
+  </div>
+
+  <div class="box box-blue">
+    <div class="box-title">💡 Key Idea</div>
+    The Interaction Model starts with <strong>use cases</strong> that capture system functionality, which are then elaborated using
+    <strong>sequence diagrams</strong> (who talks to whom and when) and <strong>activity diagrams</strong> (the flow of complex processes).
+  </div>
+
+  <h3>Why Interaction Modeling?</h3>
+  <ul>
+    <li><strong>Use case models</strong> — focus on <em>functionality</em>: what a system does for users.</li>
+    <li><strong>Sequence diagrams</strong> — show the objects that interact and the <em>time sequence</em> of their interactions.</li>
+    <li><strong>Activity diagrams</strong> — elaborate <em>important processing steps</em>, decisions, and concurrency.</li>
+  </ul>
+</section>
+
+<hr class="divider"/>
+
+<!-- ══════════ USE CASE MODELS ══════════ -->
+<section id="use-cases">
+  <div class="section-label">Use Case Models</div>
+  <h2>Use Case Models</h2>
+  <p>
+    A <strong>use case model</strong> describes the interaction between actors (external users) and the system, capturing the functional requirements of the system from the user's perspective.
+  </p>
+
+  <section id="actors">
+    <h3>Actors</h3>
+    <p>An <strong>actor</strong> is a direct external user of a system that is <em>not part of the system</em>. Actors can be:</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">👤</div>
+        <div class="card-title">Human Users</div>
+        <div class="card-desc">A traveler, an agent, a system administrator — real people interacting with the system.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">Devices</div>
+        <div class="card-desc">Hardware devices, sensors, or external hardware that send or receive data.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🖥️</div>
+        <div class="card-title">Other Systems</div>
+        <div class="card-desc">External software systems that interact via APIs or protocols (e.g., a payment gateway).</div>
+      </div>
+    </div>
+    <p>Each actor has a <strong>single well-defined purpose</strong> and represents an <em>archetypal role</em>, not an individual person.</p>
+    <p><strong>Example (Vending Machine):</strong> Actors are <em>Customer</em> and <em>Repair Technician</em>.</p>
+
+    <h3>Use Cases</h3>
+    <p>
+      A <strong>use case</strong> is a coherent piece of functionality that a system provides by interacting with actors.
+      It brings together all behavior relevant to a slice of system functionality.
+    </p>
+
+    <div class="box box-green">
+      <div class="box-title">📝 Examples</div>
+      <ul style="margin:0; padding-left:1.2rem;">
+        <li>A Customer actor can <em>buy a beverage</em> from a vending machine.</li>
+        <li>A Repair Technician can <em>perform scheduled maintenance</em> on a vending machine.</li>
+        <li>A user can <em>make a withdrawal</em> from an ATM.</li>
+      </ul>
+    </div>
+
+    <p>Each use case involves <strong>one or more actors</strong> as well as the system itself, and specifies a sequence of messages including <strong>error conditions</strong>.</p>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- USE CASE DESCRIPTION -->
+  <section id="description">
+    <h3>Use Case Description Template</h3>
+    <p>A formal use case is documented with a standard template:</p>
+
+    <div class="diagram">
+      <div class="diagram-title">Use Case Description Template</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Description</th><th>Example (ATM Withdraw)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Use Case Name</strong></td><td>Short, verb-noun identifier</td><td>Withdraw Cash</td></tr>
+            <tr><td><strong>Summary</strong></td><td>One-line purpose</td><td>Allows customer to withdraw money from their account</td></tr>
+            <tr><td><strong>Actors</strong></td><td>Who initiates / participates</td><td>Customer (initiates), Bank (verifies)</td></tr>
+            <tr><td><strong>Preconditions</strong></td><td>What must be true before execution</td><td>Customer has valid card; ATM has cash; network is up</td></tr>
+            <tr><td><strong>Description</strong></td><td>Step-by-step interaction flow</td><td>Insert card → Enter PIN → Select amount → Dispense cash</td></tr>
+            <tr><td><strong>Exceptions</strong></td><td>Error / alternative flows</td><td>Invalid PIN, insufficient funds, network timeout</td></tr>
+            <tr><td><strong>Postconditions</strong></td><td>State of system after completion</td><td>Account debited; cash dispensed; card returned</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- GUIDELINES -->
+  <section id="guidelines">
+    <h3>Guidelines for Writing Use Cases</h3>
+    <ol class="step-list">
+      <li><strong>Determine the system boundary</strong> — decide what is inside vs. outside the system.</li>
+      <li><strong>Ensure actors are focused</strong> — each actor represents one archetypal role, not a collection of roles.</li>
+      <li><strong>Each use case must provide value</strong> to the actor (users); avoid use cases that exist only for internal technical purposes.</li>
+      <li><strong>Relate use cases and actors</strong> — every use case must be initiated by at least one actor.</li>
+      <li><strong>Remember use cases are informal</strong> — they describe <em>what</em> the system does, not <em>how</em>.</li>
+      <li><strong>Structure use cases</strong> using relationships (include, extend, generalization) to avoid duplication.</li>
+    </ol>
+  </section>
+</section>
+
+<hr class="divider"/>
+
+<!-- ══════════ USE CASE RELATIONSHIPS ══════════ -->
+<section id="relationships">
+  <div class="section-label">Use Case Relationships</div>
+  <h2>Use Case Relationships</h2>
+  <p>Use cases can be structured using three kinds of relationships to promote reuse and manage complexity:</p>
+
+  <div class="stereos">
+    <div class="stereo stereo-boundary">
+      <span class="stereo-tag">&laquo;include&raquo;</span>
+      <div class="stereo-name">Include</div>
+      <div class="stereo-desc">Incorporates one use case within the behaviour sequence of another. Used for <em>shared/common behaviour</em>.</div>
+    </div>
+    <div class="stereo stereo-entity">
+      <span class="stereo-tag">&laquo;extend&raquo;</span>
+      <div class="stereo-name">Extend</div>
+      <div class="stereo-desc">Adds incremental behaviour to a use case at defined extension points. Used for <em>optional / special-case behaviour</em>.</div>
+    </div>
+    <div class="stereo stereo-control">
+      <span class="stereo-tag">generalization</span>
+      <div class="stereo-name">Generalization</div>
+      <div class="stereo-desc">Shows specific variations on a general use case (parent–child inheritance). Child inherits and specializes parent behaviour.</div>
+    </div>
+  </div>
+
+  <!-- INCLUDE -->
+  <section id="include">
+    <h3>Include Relationship</h3>
+    <p>
+      The <strong>&laquo;include&raquo;</strong> relationship is used when a chunk of behavior is <em>common to multiple use cases</em>.
+      The included use case is <strong>always executed</strong> as part of the base use case — it is <em>not optional</em>.
+    </p>
+
+    <div class="box box-blue">
+      <div class="box-title">📐 Notation</div>
+      A dashed arrow from the base use case to the included use case, labelled <code>&laquo;include&raquo;</code>.
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Include Relationship — ATM Example</div>
+      <svg viewBox="0 0 620 200" width="620">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M1 1L9 5L1 9" fill="none" stroke="#4f8eff" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+        <!-- System box -->
+        <rect x="160" y="10" width="400" height="180" rx="10" fill="none" stroke="#2a2f45" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <text x="360" y="30" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#555e82" letter-spacing="2">ATM SYSTEM</text>
+        <!-- Actors -->
+        <circle cx="70" cy="100" r="18" fill="none" stroke="#4f8eff" stroke-width="1.5"/>
+        <text x="70" y="105" text-anchor="middle" font-family="Sora" font-size="11" fill="#4f8eff">👤</text>
+        <text x="70" y="130" text-anchor="middle" font-family="Sora" font-size="11" fill="#8a93b4">Customer</text>
+        <!-- Use cases -->
+        <ellipse cx="280" cy="80" rx="90" ry="28" fill="#1a1e2a" stroke="#4f8eff" stroke-width="1.2"/>
+        <text x="280" y="85" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Withdraw Cash</text>
+        <ellipse cx="280" cy="155" rx="90" ry="28" fill="#1a1e2a" stroke="#4f8eff" stroke-width="1.2"/>
+        <text x="280" y="160" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Transfer Funds</text>
+        <!-- Shared use case -->
+        <ellipse cx="490" cy="118" rx="90" ry="28" fill="#1a1e2a" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="490" y="116" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Verify PIN</text>
+        <text x="490" y="130" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#a78bfa">«include»</text>
+        <!-- Arrows actor → UC -->
+        <line x1="90" y1="95" x2="188" y2="82" stroke="#4f8eff" stroke-width="1" marker-end="url(#arr)"/>
+        <line x1="90" y1="108" x2="188" y2="152" stroke="#4f8eff" stroke-width="1" marker-end="url(#arr)"/>
+        <!-- Include arrows -->
+        <line x1="370" y1="90" x2="398" y2="108" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+        <line x1="370" y1="148" x2="398" y2="128" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+        <!-- Include labels -->
+        <text x="385" y="102" font-family="IBM Plex Mono" font-size="9" fill="#a78bfa">«include»</text>
+        <text x="383" y="140" font-family="IBM Plex Mono" font-size="9" fill="#a78bfa">«include»</text>
+      </svg>
+    </div>
+    <p>Both <em>Withdraw Cash</em> and <em>Transfer Funds</em> always include <em>Verify PIN</em> — a shared behavior extracted as a separate use case.</p>
+  </section>
+
+  <!-- EXTEND -->
+  <section id="extend">
+    <h3>Extend Relationship</h3>
+    <p>
+      The <strong>&laquo;extend&raquo;</strong> relationship is used when a use case optionally adds behavior to another use case at a specific <em>extension point</em>.
+      The extending use case is <strong>conditionally executed</strong> — it may or may not run.
+    </p>
+    <div class="box box-amber">
+      <div class="box-title">📐 Notation</div>
+      A dashed arrow from the <em>extending</em> use case pointing <em>to</em> the base use case, labelled <code>&laquo;extend&raquo;</code>.
+      Arrow direction is <strong>opposite</strong> to include!
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Extend Relationship — ATM Example</div>
+      <svg viewBox="0 0 620 180" width="620">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M1 1L9 5L1 9" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+        <rect x="100" y="10" width="460" height="160" rx="10" fill="none" stroke="#2a2f45" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <text x="330" y="30" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#555e82" letter-spacing="2">ATM SYSTEM</text>
+        <!-- Base UC -->
+        <ellipse cx="220" cy="100" rx="90" ry="28" fill="#1a1e2a" stroke="#4f8eff" stroke-width="1.2"/>
+        <text x="220" y="105" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Withdraw Cash</text>
+        <!-- Extending UCs -->
+        <ellipse cx="450" cy="65" rx="100" ry="28" fill="#1a1e2a" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="450" y="63" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Print Receipt</text>
+        <text x="450" y="77" font-family="IBM Plex Mono" font-size="9" fill="#fbbf24" text-anchor="middle">(optional)</text>
+        <ellipse cx="450" cy="138" rx="100" ry="28" fill="#1a1e2a" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="450" y="136" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Warn Low Balance</text>
+        <text x="450" y="150" font-family="IBM Plex Mono" font-size="9" fill="#fbbf24" text-anchor="middle">(if balance &lt; limit)</text>
+        <!-- Extend arrows (extending → base) -->
+        <line x1="348" y1="75" x2="312" y2="90" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
+        <line x1="348" y1="130" x2="312" y2="108" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
+        <text x="325" y="72" font-family="IBM Plex Mono" font-size="9" fill="#fbbf24">«extend»</text>
+        <text x="315" y="127" font-family="IBM Plex Mono" font-size="9" fill="#fbbf24">«extend»</text>
+      </svg>
+    </div>
+
+    <div class="box box-purple">
+      <div class="box-title">🔑 Include vs Extend — Key Difference</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>«include»</th><th>«extend»</th></tr></thead>
+          <tbody>
+            <tr><td>Execution</td><td>Always (mandatory)</td><td>Conditional (optional)</td></tr>
+            <tr><td>Purpose</td><td>Common shared behaviour</td><td>Special-case / optional extra</td></tr>
+            <tr><td>Arrow direction</td><td>Base → Included</td><td>Extending → Base</td></tr>
+            <tr><td>Dependency</td><td>Base depends on included</td><td>Base is independent</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- GENERALIZATION -->
+  <section id="generalization">
+    <h3>Generalization of Use Cases</h3>
+    <p>
+      <strong>Generalization</strong> in use cases is similar to inheritance in classes.
+      A <em>child</em> use case inherits the behaviour and meaning of the <em>parent</em> and can override or extend it.
+    </p>
+    <div class="diagram">
+      <div class="diagram-title">Generalization — Payment Example</div>
+      <svg viewBox="0 0 500 200" width="500">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M9 1L1 5L9 9" fill="none" stroke="#34d399" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+        <!-- Parent -->
+        <ellipse cx="250" cy="40" rx="100" ry="28" fill="#1a1e2a" stroke="#34d399" stroke-width="1.5"/>
+        <text x="250" y="45" text-anchor="middle" font-family="Sora" font-size="13" fill="#e2e8f8">Make Payment</text>
+        <!-- Children -->
+        <ellipse cx="110" cy="155" rx="90" ry="28" fill="#1a1e2a" stroke="#34d399" stroke-width="1"/>
+        <text x="110" y="160" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Pay by Cash</text>
+        <ellipse cx="250" cy="155" rx="90" ry="28" fill="#1a1e2a" stroke="#34d399" stroke-width="1"/>
+        <text x="250" y="160" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Pay by Card</text>
+        <ellipse cx="390" cy="155" rx="90" ry="28" fill="#1a1e2a" stroke="#34d399" stroke-width="1"/>
+        <text x="390" y="160" text-anchor="middle" font-family="Sora" font-size="12" fill="#e2e8f8">Pay by UPI</text>
+        <!-- Inheritance lines (open triangle) -->
+        <line x1="110" y1="127" x2="212" y2="65" stroke="#34d399" stroke-width="1.2" marker-end="url(#arr3)"/>
+        <line x1="250" y1="127" x2="250" y2="68" stroke="#34d399" stroke-width="1.2" marker-end="url(#arr3)"/>
+        <line x1="390" y1="127" x2="290" y2="65" stroke="#34d399" stroke-width="1.2" marker-end="url(#arr3)"/>
+      </svg>
+    </div>
+    <p>Each child (Pay by Cash, Pay by Card, Pay by UPI) is a specialized form of the parent use case (Make Payment), inheriting its structure and overriding specific steps.</p>
+  </section>
+</section>
+
+<hr class="divider"/>
+
+<!-- ══════════ SEQUENCE MODELS ══════════ -->
+<section id="sequence">
+  <div class="section-label">Sequence Models</div>
+  <h2>Sequence Models</h2>
+  <p>
+    The sequence model <strong>elaborates the themes of use cases</strong> by showing the specific messages exchanged between objects over time.
+    It has two parts:
+  </p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Scenarios</div>
+      <div class="card-desc">A <em>specific</em> execution trace — what happens in one particular run of a use case with concrete values.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Sequence Diagrams</div>
+      <div class="card-desc">An <em>abstraction</em> of scenarios — shows the general pattern of message exchanges in a use case.</div>
+    </div>
+  </div>
+
+  <!-- SCENARIOS -->
+  <section id="scenarios">
+    <h3>Scenarios</h3>
+    <p>
+      A <strong>scenario</strong> is a sequence of events that occurs during <em>one particular execution</em> of a system.
+    </p>
+    <div class="box box-green">
+      <div class="box-title">✅ Example Scenario — Stock Purchase</div>
+      <ol style="margin:0; padding-left:1.4rem; font-size:13.5px;">
+        <li>John Doe logs into the broker system.</li>
+        <li>John requests a quote for INFOSYS stock.</li>
+        <li>System returns current price: ₹1,420.</li>
+        <li>John places a buy order for 100 shares.</li>
+        <li>System confirms order execution at ₹1,421.</li>
+        <li>John logs out.</li>
+      </ol>
+    </div>
+    <p>Guidelines for scenarios:</p>
+    <ul>
+      <li>Prepare <strong>at least one scenario per use case</strong>.</li>
+      <li>Abstract the scenarios into sequence diagrams.</li>
+      <li>Divide complex interactions into smaller, focused scenarios.</li>
+      <li>Prepare a separate scenario for each <strong>error condition</strong>.</li>
+    </ul>
+  </section>
+
+  <!-- SEQUENCE DIAGRAMS -->
+  <section id="seq-diagrams">
+    <h3>Sequence Diagrams</h3>
+    <p>
+      A <strong>sequence diagram</strong> shows the participants in an interaction and the <em>chronological order</em> of messages among them.
+      It shows interaction between a system and its actors to perform all or part of a use case.
+    </p>
+
+    <div class="diagram">
+      <div class="diagram-title">Sequence Diagram — ATM Withdraw Cash</div>
+      <svg viewBox="0 0 620 340" width="620">
+        <!-- Lifelines -->
+        <!-- Customer -->
+        <rect x="30" y="20" width="90" height="32" rx="5" fill="#13161e" stroke="#4f8eff" stroke-width="1.2"/>
+        <text x="75" y="41" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">:Customer</text>
+        <line x1="75" y1="52" x2="75" y2="320" stroke="#4f8eff" stroke-width="1" stroke-dasharray="5 4" opacity="0.4"/>
+
+        <!-- ATM -->
+        <rect x="200" y="20" width="90" height="32" rx="5" fill="#13161e" stroke="#a78bfa" stroke-width="1.2"/>
+        <text x="245" y="41" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">:ATM</text>
+        <line x1="245" y1="52" x2="245" y2="320" stroke="#a78bfa" stroke-width="1" stroke-dasharray="5 4" opacity="0.4"/>
+
+        <!-- Bank -->
+        <rect x="380" y="20" width="90" height="32" rx="5" fill="#13161e" stroke="#34d399" stroke-width="1.2"/>
+        <text x="425" y="41" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">:Bank</text>
+        <line x1="425" y1="52" x2="425" y2="320" stroke="#34d399" stroke-width="1" stroke-dasharray="5 4" opacity="0.4"/>
+
+        <!-- Activation boxes -->
+        <rect x="242" y="75" width="6" height="200" rx="2" fill="#a78bfa" opacity="0.4"/>
+        <rect x="422" y="115" width="6" height="120" rx="2" fill="#34d399" opacity="0.4"/>
+
+        <!-- Messages -->
+        <!-- 1: insertCard -->
+        <line x1="75" y1="80" x2="240" y2="80" stroke="#e2e8f8" stroke-width="1.2" marker-end="url(#arr)"/>
+        <text x="157" y="74" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a93b4">1: insertCard()</text>
+
+        <!-- 2: promptPIN -->
+        <line x1="240" y1="105" x2="80" y2="105" stroke="#e2e8f8" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text x="157" y="99" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a93b4">2: promptPIN()</text>
+
+        <!-- 3: enterPIN -->
+        <line x1="75" y1="130" x2="240" y2="130" stroke="#e2e8f8" stroke-width="1.2" marker-end="url(#arr)"/>
+        <text x="157" y="124" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a93b4">3: enterPIN(1234)</text>
+
+        <!-- 4: verifyPIN -->
+        <line x1="248" y1="155" x2="420" y2="155" stroke="#e2e8f8" stroke-width="1.2" marker-end="url(#arr)"/>
+        <text x="334" y="149" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a93b4">4: verifyPIN(card,1234)</text>
+
+        <!-- 5: PINok -->
+        <line x1="420" y1="178" x2="252" y2="178" stroke="#34d399" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text x="334" y="172" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#34d399">5: ok</text>
+
+        <!-- 6: enterAmount -->
+        <line x1="75" y1="205" x2="240" y2="205" stroke="#e2e8f8" stroke-width="1.2" marker-end="url(#arr)"/>
+        <text x="157" y="199" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a93b4">6: enterAmount(5000)</text>
+
+        <!-- 7: debitAccount -->
+        <line x1="248" y1="228" x2="420" y2="228" stroke="#e2e8f8" stroke-width="1.2" marker-end="url(#arr)"/>
+        <text x="334" y="222" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#8a93b4">7: debitAccount(5000)</text>
+
+        <!-- 8: success -->
+        <line x1="420" y1="250" x2="252" y2="250" stroke="#34d399" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text x="334" y="244" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#34d399">8: success</text>
+
+        <!-- 9: dispenseCash -->
+        <line x1="240" y1="275" x2="80" y2="275" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text x="157" y="269" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#fbbf24">9: dispenseCash(5000)</text>
+
+        <!-- Time arrow -->
+        <text x="570" y="55" font-family="IBM Plex Mono" font-size="9" fill="#555e82">time</text>
+        <line x1="575" y1="60" x2="575" y2="300" stroke="#555e82" stroke-width="1" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+
+    <!-- CONCURRENT PROCESSES -->
+    <section id="concurrent">
+      <h3>Concurrent Processes in Sequence Diagrams</h3>
+      <p>Sequence diagrams support different message types for concurrent/procedural modeling:</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Concept</th><th>Notation</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Activation Bar</strong></td>
+              <td><code>▓ thin bar on lifeline</code></td>
+              <td>Shows when a method is active (executing or waiting for a subroutine to return)</td>
+            </tr>
+            <tr>
+              <td><strong>Synchronous Message</strong></td>
+              <td><code>→ filled arrowhead</code></td>
+              <td>Caller blocks and waits for the callee to finish before continuing</td>
+            </tr>
+            <tr>
+              <td><strong>Asynchronous Message</strong></td>
+              <td><code>⇀ half arrowhead</code></td>
+              <td>Caller does not block; continues processing. Can create a new thread, new object, or communicate with running thread</td>
+            </tr>
+            <tr>
+              <td><strong>Return Message</strong></td>
+              <td><code>← dashed arrow</code></td>
+              <td>Value/control returned from callee back to caller</td>
+            </tr>
+            <tr>
+              <td><strong>Object Deletion</strong></td>
+              <td><code>✕ at end of lifeline</code></td>
+              <td>Object destroys itself or is destroyed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+</section>
+
+<hr class="divider"/>
+
+<!-- ══════════ ACTIVITY MODELS ══════════ -->
+<section id="activity">
+  <div class="section-label">Activity Models</div>
+  <h2>Activity Models</h2>
+  <p>
+    An <strong>activity diagram</strong> shows the sequence of steps that make up a complex process, such as an algorithm or workflow.
+    It is like a traditional flowchart but supports <em>parallel (concurrent) activities</em>, decision points, and guarded transitions.
+  </p>
+
+  <div class="box box-amber">
+    <div class="box-title">⚠️ When to Use Activity Diagrams</div>
+    Activity diagrams are most useful during the <strong>early stages of designing algorithms and workflows</strong>.
+    Do <em>not</em> use them as an excuse to develop software via flowcharts — they describe behavior, not implementation code.
+  </div>
+
+  <!-- NOTATION -->
+  <section id="notation">
+    <h3>Activity Diagram Notation</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Element</th><th>Symbol</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Initial State</strong></td><td>● (filled black circle)</td><td>Starting point of the activity flow</td></tr>
+          <tr><td><strong>Final State</strong></td><td>◎ (circle in circle)</td><td>End of the activity flow</td></tr>
+          <tr><td><strong>Activity</strong></td><td>Rounded rectangle / oval</td><td>A step or action in the process</td></tr>
+          <tr><td><strong>Trigger / Transition</strong></td><td>→ arrow</td><td>Path exiting an activity to the next step</td></tr>
+          <tr><td><strong>Guard</strong></td><td>[condition] on arrow</td><td>A logical expression that must be true for the transition to fire</td></tr>
+          <tr><td><strong>Decision Diamond</strong></td><td>◇ diamond</td><td>Branch point — multiple outgoing transitions with guards</td></tr>
+          <tr><td><strong>Synchronization Bar (Fork)</strong></td><td>━━━━ thick bar</td><td>Splits one flow into multiple <em>parallel</em> flows</td></tr>
+          <tr><td><strong>Synchronization Bar (Join)</strong></td><td>━━━━ thick bar</td><td>Waits for ALL parallel flows to complete before continuing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Activity Diagram — ATM Card Verification</div>
+      <svg viewBox="0 0 400 480" width="400">
+        <defs>
+          <marker id="aarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#8a93b4" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="aarrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#34d399" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="aarrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#f87171" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- Initial state -->
+        <circle cx="200" cy="25" r="12" fill="#4f8eff"/>
+        <line x1="200" y1="37" x2="200" y2="58" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+
+        <!-- Insert Card -->
+        <rect x="130" y="60" width="140" height="36" rx="18" fill="#1a1e2a" stroke="#4f8eff" stroke-width="1.2"/>
+        <text x="200" y="82" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Insert Card</text>
+        <line x1="200" y1="96" x2="200" y2="118" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+
+        <!-- Read Card -->
+        <rect x="130" y="120" width="140" height="36" rx="18" fill="#1a1e2a" stroke="#4f8eff" stroke-width="1.2"/>
+        <text x="200" y="142" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Read Card Data</text>
+        <line x1="200" y1="156" x2="200" y2="178" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+
+        <!-- Decision: Valid? -->
+        <polygon points="200,180 240,205 200,230 160,205" fill="#1a1e2a" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="200" y="209" text-anchor="middle" font-family="Sora" font-size="10" fill="#fbbf24">Card Valid?</text>
+
+        <!-- No branch → Return Card -->
+        <line x1="160" y1="205" x2="80" y2="205" stroke="#f87171" stroke-width="1.2" marker-end="url(#aarrr)"/>
+        <text x="118" y="198" font-family="IBM Plex Mono" font-size="9" fill="#f87171">[No]</text>
+        <rect x="18" y="220" width="110" height="36" rx="18" fill="#1a1e2a" stroke="#f87171" stroke-width="1"/>
+        <text x="73" y="241" text-anchor="middle" font-family="Sora" font-size="10" fill="#e2e8f8">Eject Card</text>
+        <line x1="73" y1="256" x2="73" y2="430" stroke="#f87171" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="73" y1="430" x2="190" y2="430" stroke="#f87171" stroke-width="1" marker-end="url(#aarrr)"/>
+
+        <!-- Yes branch → Enter PIN -->
+        <line x1="200" y1="230" x2="200" y2="252" stroke="#34d399" stroke-width="1.2" marker-end="url(#aarrg)"/>
+        <text x="210" y="246" font-family="IBM Plex Mono" font-size="9" fill="#34d399">[Yes]</text>
+        <rect x="130" y="255" width="140" height="36" rx="18" fill="#1a1e2a" stroke="#34d399" stroke-width="1.2"/>
+        <text x="200" y="277" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Enter PIN</text>
+        <line x1="200" y1="291" x2="200" y2="313" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+
+        <!-- Verify PIN -->
+        <rect x="130" y="315" width="140" height="36" rx="18" fill="#1a1e2a" stroke="#a78bfa" stroke-width="1.2"/>
+        <text x="200" y="337" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Verify PIN</text>
+        <line x1="200" y1="351" x2="200" y2="373" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+
+        <!-- Grant Access -->
+        <rect x="130" y="375" width="140" height="36" rx="18" fill="#1a1e2a" stroke="#34d399" stroke-width="1.2"/>
+        <text x="200" y="397" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Grant Access</text>
+        <line x1="200" y1="411" x2="200" y2="430" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+
+        <!-- Final state -->
+        <circle cx="200" cy="442" r="10" fill="none" stroke="#8a93b4" stroke-width="2"/>
+        <circle cx="200" cy="442" r="6" fill="#8a93b4"/>
+      </svg>
+    </div>
+
+    <!-- SWIMLANES -->
+    <section id="swimlanes">
+      <h3>Swimlane Activity Diagrams</h3>
+      <p>
+        <strong>Swimlanes</strong> are a special construct that arrange activity diagrams into <em>vertical zones</em> separated by lines.
+        Each zone represents the responsibilities of a particular <strong>class or department</strong>.
+        They clarify <em>who</em> does each activity.
+      </p>
+
+      <div class="diagram">
+        <div class="diagram-title">Swimlane Diagram — Order Processing</div>
+        <svg viewBox="0 0 580 320" width="580">
+          <!-- Swimlane borders -->
+          <line x1="193" y1="0" x2="193" y2="320" stroke="#2a2f45" stroke-width="1"/>
+          <line x1="386" y1="0" x2="386" y2="320" stroke="#2a2f45" stroke-width="1"/>
+
+          <!-- Lane headers -->
+          <rect x="0" y="0" width="193" height="30" fill="#13161e"/>
+          <text x="96" y="20" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#4f8eff" letter-spacing="2">CUSTOMER</text>
+          <rect x="193" y="0" width="193" height="30" fill="#13161e"/>
+          <text x="289" y="20" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#a78bfa" letter-spacing="2">SALES</text>
+          <rect x="386" y="0" width="194" height="30" fill="#13161e"/>
+          <text x="483" y="20" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#34d399" letter-spacing="2">WAREHOUSE</text>
+
+          <!-- Activities: Customer -->
+          <rect x="20" y="55" width="150" height="34" rx="17" fill="#1a1e2a" stroke="#4f8eff" stroke-width="1.2"/>
+          <text x="95" y="77" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Place Order</text>
+          <line x1="95" y1="89" x2="95" y2="150" stroke="#8a93b4" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="95" y1="150" x2="215" y2="150" stroke="#8a93b4" stroke-width="1" marker-end="url(#aarr)"/>
+
+          <rect x="20" y="240" width="150" height="34" rx="17" fill="#1a1e2a" stroke="#4f8eff" stroke-width="1.2"/>
+          <text x="95" y="262" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Receive Goods</text>
+
+          <!-- Activities: Sales -->
+          <rect x="213" y="135" width="150" height="34" rx="17" fill="#1a1e2a" stroke="#a78bfa" stroke-width="1.2"/>
+          <text x="288" y="157" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Verify Order</text>
+          <line x1="288" y1="169" x2="288" y2="205" stroke="#8a93b4" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="288" y1="205" x2="408" y2="205" stroke="#8a93b4" stroke-width="1" marker-end="url(#aarr)"/>
+
+          <!-- Activities: Warehouse -->
+          <rect x="406" y="190" width="150" height="34" rx="17" fill="#1a1e2a" stroke="#34d399" stroke-width="1.2"/>
+          <text x="481" y="212" text-anchor="middle" font-family="Sora" font-size="11" fill="#e2e8f8">Pick &amp; Pack</text>
+          <line x1="481" y1="224" x2="481" y2="257" stroke="#8a93b4" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="481" y1="257" x2="175" y2="257" stroke="#8a93b4" stroke-width="1" marker-end="url(#aarr)"/>
+
+          <!-- Initial/Final -->
+          <circle cx="95" cy="42" r="8" fill="#4f8eff"/>
+          <line x1="95" y1="50" x2="95" y2="55" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+          <circle cx="95" cy="290" r="9" fill="none" stroke="#8a93b4" stroke-width="2"/>
+          <circle cx="95" cy="290" r="5" fill="#8a93b4"/>
+          <line x1="95" y1="274" x2="95" y2="281" stroke="#8a93b4" stroke-width="1.2" marker-end="url(#aarr)"/>
+        </svg>
+      </div>
+
+      <p>Each vertical column (swimlane) shows the activities of one actor/class. Cross-lane arrows show handoffs between actors.</p>
+
+      <h3>Special Constructs in Activity Diagrams</h3>
+      <ul>
+        <li><strong>Sending and receiving signals</strong> — activities can send signals to external objects or wait for incoming signals.</li>
+        <li><strong>Swimlanes</strong> — vertical zones showing which class is responsible for each activity.</li>
+        <li><strong>Object flows</strong> — show data or objects flowing between activities (input/output of activities).</li>
+      </ul>
+
+      <div class="box box-pink">
+        <div class="box-title">⚠️ Activity Diagram Guidelines</div>
+        <ul style="margin:0; padding-left:1.2rem;">
+          <li>Do <strong>not</strong> use activity diagrams as an excuse to develop software via flowcharts.</li>
+          <li>Level diagrams appropriately — too much detail loses the big picture.</li>
+          <li>Be careful with branches and conditions — ensure all paths are covered.</li>
+          <li>Be careful with concurrent activities — ensure join conditions are correct.</li>
+          <li>Consider executable activity diagrams for simulation.</li>
+        </ul>
+      </div>
+    </section>
+  </section>
+</section>
+
+<hr class="divider"/>
+
+<!-- ══════════ C++ CODE EXAMPLES ══════════ -->
+<section id="cpp">
+  <div class="section-label">C++ Implementation</div>
+  <h2>C++ Code Examples</h2>
+  <p>
+    These examples show how the concepts of Interaction Modeling translate into C++ code.
+    They are representative — actual production code would vary based on design decisions.
+  </p>
+
+  <h3>1. Use Case — Actor and System Classes</h3>
+  <div class="code-wrap">
+    <span class="code-label">C++</span>
+    <pre><span class="cm">// ─── Actor: Customer ───────────────────────────────────────</span>
+<span class="kw">class</span> <span class="ty">Customer</span> {
+<span class="kw">public</span>:
+    <span class="ty">string</span> name;
+    <span class="ty">string</span> cardNumber;
+
+    <span class="cm">// Actor interacts with the ATM system</span>
+    <span class="kw">void</span> <span class="fn">insertCard</span>(<span class="ty">ATM</span>&amp; atm) {
+        atm.<span class="fn">readCard</span>(cardNumber);
+    }
+
+    <span class="kw">void</span> <span class="fn">enterPIN</span>(<span class="ty">ATM</span>&amp; atm, <span class="ty">int</span> pin) {
+        atm.<span class="fn">verifyPIN</span>(pin);
+    }
+
+    <span class="kw">void</span> <span class="fn">requestWithdrawal</span>(<span class="ty">ATM</span>&amp; atm, <span class="kw">double</span> amount) {
+        atm.<span class="fn">processWithdrawal</span>(amount);
+    }
+};</pre>
+  </div>
+
+  <h3>2. Sequence Model — Message Passing (ATM Use Case)</h3>
+  <div class="code-wrap">
+    <span class="code-label">C++</span>
+    <pre><span class="cm">// ─── Bank (remote system actor) ────────────────────────────</span>
+<span class="kw">class</span> <span class="ty">Bank</span> {
+<span class="kw">public</span>:
+    <span class="kw">bool</span> <span class="fn">verifyPIN</span>(<span class="ty">string</span> cardNo, <span class="ty">int</span> pin) {
+        <span class="cm">// Simulates PIN verification against bank records</span>
+        <span class="kw">return</span> (cardNo == <span class="str">"1234567890"</span> &amp;&amp; pin == <span class="num">9999</span>);
+    }
+
+    <span class="kw">bool</span> <span class="fn">debitAccount</span>(<span class="ty">string</span> cardNo, <span class="kw">double</span> amount) {
+        <span class="cm">// Deducts amount from account; returns true on success</span>
+        cout &lt;&lt; <span class="str">"Account debited: Rs. "</span> &lt;&lt; amount &lt;&lt; endl;
+        <span class="kw">return</span> <span class="kw">true</span>;
+    }
+};
+
+<span class="cm">// ─── ATM (System) ──────────────────────────────────────────</span>
+<span class="kw">class</span> <span class="ty">ATM</span> {
+<span class="kw">private</span>:
+    <span class="ty">Bank</span>   bank;          <span class="cm">// reference to bank actor</span>
+    <span class="ty">string</span> currentCard;
+    <span class="kw">bool</span>   pinVerified = <span class="kw">false</span>;
+    <span class="kw">double</span> cashAvailable = <span class="num">50000.0</span>;
+
+<span class="kw">public</span>:
+    <span class="cm">// Step 1 of sequence: read card</span>
+    <span class="kw">void</span> <span class="fn">readCard</span>(<span class="ty">string</span> cardNo) {
+        currentCard = cardNo;
+        cout &lt;&lt; <span class="str">"Card read: "</span> &lt;&lt; cardNo &lt;&lt; endl;
+    }
+
+    <span class="cm">// Step 2: verify PIN (message to Bank)</span>
+    <span class="kw">bool</span> <span class="fn">verifyPIN</span>(<span class="ty">int</span> pin) {
+        pinVerified = bank.<span class="fn">verifyPIN</span>(currentCard, pin);
+        <span class="kw">if</span> (pinVerified)
+            cout &lt;&lt; <span class="str">"PIN accepted."</span> &lt;&lt; endl;
+        <span class="kw">else</span>
+            cout &lt;&lt; <span class="str">"PIN rejected."</span> &lt;&lt; endl;
+        <span class="kw">return</span> pinVerified;
+    }
+
+    <span class="cm">// Step 3: process withdrawal</span>
+    <span class="kw">void</span> <span class="fn">processWithdrawal</span>(<span class="kw">double</span> amount) {
+        <span class="kw">if</span> (!pinVerified) {
+            cout &lt;&lt; <span class="str">"Authentication required."</span> &lt;&lt; endl;
+            <span class="kw">return</span>;
+        }
+        <span class="kw">if</span> (amount &gt; cashAvailable) {
+            cout &lt;&lt; <span class="str">"Insufficient cash in ATM."</span> &lt;&lt; endl;
+            <span class="kw">return</span>;
+        }
+        <span class="kw">if</span> (bank.<span class="fn">debitAccount</span>(currentCard, amount)) {
+            cashAvailable -= amount;
+            cout &lt;&lt; <span class="str">"Dispensing Rs. "</span> &lt;&lt; amount &lt;&lt; endl;
+        }
+    }
+};</pre>
+  </div>
+
+  <h3>3. Use Case Relationships — Include (shared behavior)</h3>
+  <div class="code-wrap">
+    <span class="code-label">C++</span>
+    <pre><span class="cm">// «include» relationship modeled as a called method</span>
+<span class="cm">// Both WithdrawCash and TransferFunds ALWAYS include VerifyPIN</span>
+
+<span class="kw">class</span> <span class="ty">ATMController</span> {
+<span class="kw">private</span>:
+    <span class="ty">Bank</span> bank;
+    <span class="ty">string</span> card;
+
+    <span class="cm">// ── Included use case ─────────────────────────────────────</span>
+    <span class="kw">bool</span> <span class="fn">verifyPIN</span>(<span class="ty">int</span> pin) {    <span class="cm">// «include» target</span>
+        <span class="kw">return</span> bank.<span class="fn">verifyPIN</span>(card, pin);
+    }
+
+<span class="kw">public</span>:
+    <span class="cm">// Base use case 1: always calls verifyPIN («include»)</span>
+    <span class="kw">void</span> <span class="fn">withdrawCash</span>(<span class="ty">int</span> pin, <span class="kw">double</span> amount) {
+        <span class="kw">if</span> (<span class="fn">verifyPIN</span>(pin))        <span class="cm">// «include» relationship</span>
+            bank.<span class="fn">debitAccount</span>(card, amount);
+    }
+
+    <span class="cm">// Base use case 2: also always calls verifyPIN («include»)</span>
+    <span class="kw">void</span> <span class="fn">transferFunds</span>(<span class="ty">int</span> pin, <span class="ty">string</span> toAccount, <span class="kw">double</span> amount) {
+        <span class="kw">if</span> (<span class="fn">verifyPIN</span>(pin))        <span class="cm">// «include» relationship</span>
+            bank.<span class="fn">transferTo</span>(card, toAccount, amount);
+    }
+};</pre>
+  </div>
+
+  <h3>4. Use Case Relationships — Extend (optional behavior)</h3>
+  <div class="code-wrap">
+    <span class="code-label">C++</span>
+    <pre><span class="cm">// «extend» relationship modeled as optional conditional behavior</span>
+
+<span class="kw">class</span> <span class="ty">ATMSession</span> {
+<span class="kw">private</span>:
+    <span class="kw">bool</span> receiptRequested = <span class="kw">false</span>;
+    <span class="kw">double</span> accountBalance = <span class="num">0.0</span>;
+    <span class="kw">const</span> <span class="kw">double</span> LOW_BALANCE_LIMIT = <span class="num">1000.0</span>;
+
+    <span class="cm">// ── Extending use cases (optional) ────────────────────────</span>
+    <span class="kw">void</span> <span class="fn">printReceipt</span>(<span class="kw">double</span> amount) {      <span class="cm">// «extend» target</span>
+        cout &lt;&lt; <span class="str">"=== RECEIPT ===\nAmount: Rs. "</span> &lt;&lt; amount &lt;&lt; endl;
+    }
+
+    <span class="kw">void</span> <span class="fn">warnLowBalance</span>() {                 <span class="cm">// «extend» target</span>
+        cout &lt;&lt; <span class="str">"Warning: Low balance!"</span> &lt;&lt; endl;
+    }
+
+<span class="kw">public</span>:
+    <span class="cm">// Base use case: Withdraw Cash</span>
+    <span class="kw">void</span> <span class="fn">withdrawCash</span>(<span class="kw">double</span> amount) {
+        <span class="cm">// Core behavior</span>
+        accountBalance -= amount;
+        cout &lt;&lt; <span class="str">"Dispensed Rs. "</span> &lt;&lt; amount &lt;&lt; endl;
+
+        <span class="cm">// Extension point 1: print receipt (only if requested)</span>
+        <span class="kw">if</span> (receiptRequested)
+            <span class="fn">printReceipt</span>(amount);       <span class="cm">// «extend»</span>
+
+        <span class="cm">// Extension point 2: warn if low balance (conditional)</span>
+        <span class="kw">if</span> (accountBalance &lt; LOW_BALANCE_LIMIT)
+            <span class="fn">warnLowBalance</span>();           <span class="cm">// «extend»</span>
+    }
+
+    <span class="kw">void</span> <span class="fn">setReceiptRequested</span>(<span class="kw">bool</span> req) {
+        receiptRequested = req;
+    }
+};</pre>
+  </div>
+
+  <h3>5. Generalization of Use Cases (Inheritance in C++)</h3>
+  <div class="code-wrap">
+    <span class="code-label">C++</span>
+    <pre><span class="cm">// Generalization: child use cases inherit parent behavior</span>
+
+<span class="kw">class</span> <span class="ty">Payment</span> {               <span class="cm">// Parent use case</span>
+<span class="kw">public</span>:
+    <span class="kw">virtual</span> <span class="kw">void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) = <span class="num">0</span>;  <span class="cm">// abstract</span>
+
+    <span class="kw">void</span> <span class="fn">printConfirmation</span>(<span class="kw">double</span> amount) {
+        cout &lt;&lt; <span class="str">"Payment of Rs. "</span> &lt;&lt; amount &lt;&lt; <span class="str">" confirmed."</span> &lt;&lt; endl;
+    }
+};
+
+<span class="kw">class</span> <span class="ty">CashPayment</span> : <span class="kw">public</span> <span class="ty">Payment</span> {   <span class="cm">// Child use case</span>
+<span class="kw">public</span>:
+    <span class="kw">void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) <span class="kw">override</span> {
+        cout &lt;&lt; <span class="str">"Processing CASH payment..."</span> &lt;&lt; endl;
+        <span class="fn">printConfirmation</span>(amount);      <span class="cm">// inherited behavior</span>
+    }
+};
+
+<span class="kw">class</span> <span class="ty">CardPayment</span> : <span class="kw">public</span> <span class="ty">Payment</span> {   <span class="cm">// Child use case</span>
+<span class="kw">private</span>:
+    <span class="ty">string</span> cardNumber;
+<span class="kw">public</span>:
+    <span class="ty">CardPayment</span>(<span class="ty">string</span> card) : cardNumber(card) {}
+
+    <span class="kw">void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) <span class="kw">override</span> {
+        cout &lt;&lt; <span class="str">"Processing CARD payment on "</span> &lt;&lt; cardNumber &lt;&lt; endl;
+        <span class="fn">printConfirmation</span>(amount);      <span class="cm">// inherited behavior</span>
+    }
+};
+
+<span class="kw">class</span> <span class="ty">UPIPayment</span> : <span class="kw">public</span> <span class="ty">Payment</span> {    <span class="cm">// Child use case</span>
+<span class="kw">private</span>:
+    <span class="ty">string</span> upiID;
+<span class="kw">public</span>:
+    <span class="ty">UPIPayment</span>(<span class="ty">string</span> id) : upiID(id) {}
+
+    <span class="kw">void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) <span class="kw">override</span> {
+        cout &lt;&lt; <span class="str">"Processing UPI payment via "</span> &lt;&lt; upiID &lt;&lt; endl;
+        <span class="fn">printConfirmation</span>(amount);      <span class="cm">// inherited behavior</span>
+    }
+};
+
+<span class="cm">// ── main: Polymorphic use ─────────────────────────────────</span>
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="ty">Payment</span>* pay1 = <span class="kw">new</span> <span class="ty">CashPayment</span>();
+    <span class="ty">Payment</span>* pay2 = <span class="kw">new</span> <span class="ty">CardPayment</span>(<span class="str">"4111-1111-1111-1111"</span>);
+    <span class="ty">Payment</span>* pay3 = <span class="kw">new</span> <span class="ty">UPIPayment</span>(<span class="str">"user@okaxis"</span>);
+
+    pay1-&gt;<span class="fn">processPayment</span>(<span class="num">500.0</span>);
+    pay2-&gt;<span class="fn">processPayment</span>(<span class="num">1500.0</span>);
+    pay3-&gt;<span class="fn">processPayment</span>(<span class="num">2500.0</span>);
+
+    <span class="kw">delete</span> pay1; <span class="kw">delete</span> pay2; <span class="kw">delete</span> pay3;
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+  </div>
+
+  <h3>6. Activity Model — C++ with Guard Conditions &amp; Concurrency</h3>
+  <div class="code-wrap">
+    <span class="code-label">C++</span>
+    <pre><span class="cm">// Activity diagram with guards modeled using if/else</span>
+<span class="cm">// Concurrency modeled with std::thread</span>
+<span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;thread&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">void</span> <span class="fn">pickAndPack</span>(<span class="ty">int</span> orderId) {           <span class="cm">// Warehouse lane</span>
+    cout &lt;&lt; <span class="str">"[Warehouse] Picking order "</span> &lt;&lt; orderId &lt;&lt; endl;
+    cout &lt;&lt; <span class="str">"[Warehouse] Packing order "</span> &lt;&lt; orderId &lt;&lt; endl;
+}
+
+<span class="kw">void</span> <span class="fn">sendConfirmationEmail</span>(<span class="ty">int</span> orderId) {  <span class="cm">// Sales lane</span>
+    cout &lt;&lt; <span class="str">"[Sales] Sending confirmation for order "</span> &lt;&lt; orderId &lt;&lt; endl;
+}
+
+<span class="kw">void</span> <span class="fn">processOrder</span>(<span class="ty">int</span> orderId, <span class="kw">bool</span> inStock, <span class="kw">double</span> creditScore) {
+
+    <span class="cm">// ── Guard: Check stock availability ─────────────────────</span>
+    <span class="kw">if</span> (!inStock) {                          <span class="cm">// [not in stock]</span>
+        cout &lt;&lt; <span class="str">"Order "</span> &lt;&lt; orderId &lt;&lt; <span class="str">": Item out of stock."</span> &lt;&lt; endl;
+        <span class="kw">return</span>;                              <span class="cm">// activity terminates</span>
+    }
+
+    <span class="cm">// ── Guard: Credit check ──────────────────────────────────</span>
+    <span class="kw">if</span> (creditScore &lt; <span class="num">600.0</span>) {              <span class="cm">// [credit too low]</span>
+        cout &lt;&lt; <span class="str">"Order "</span> &lt;&lt; orderId &lt;&lt; <span class="str">": Payment declined."</span> &lt;&lt; endl;
+        <span class="kw">return</span>;
+    }
+
+    <span class="cm">// ── Fork: Parallel activities ────────────────────────────</span>
+    <span class="cm">// Both activities run concurrently (synchronization fork)</span>
+    thread t1(<span class="fn">pickAndPack</span>, orderId);
+    thread t2(<span class="fn">sendConfirmationEmail</span>, orderId);
+
+    <span class="cm">// ── Join: Wait for both to complete ─────────────────────</span>
+    t1.<span class="fn">join</span>();
+    t2.<span class="fn">join</span>();
+
+    cout &lt;&lt; <span class="str">"Order "</span> &lt;&lt; orderId &lt;&lt; <span class="str">": Dispatched."</span> &lt;&lt; endl;
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    <span class="fn">processOrder</span>(<span class="num">101</span>, <span class="kw">true</span>,  <span class="num">750.0</span>);   <span class="cm">// normal flow</span>
+    <span class="fn">processOrder</span>(<span class="num">102</span>, <span class="kw">false</span>, <span class="num">800.0</span>);   <span class="cm">// out of stock</span>
+    <span class="fn">processOrder</span>(<span class="num">103</span>, <span class="kw">true</span>,  <span class="num">500.0</span>);   <span class="cm">// credit denied</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ══════════ SUMMARY TABLE ══════════ -->
+<section>
+  <div class="section-label">Quick Reference</div>
+  <h2>Module 5 — Summary</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Concept</th><th>Definition</th><th>Key Point</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Use Case</strong></td><td>Coherent piece of system functionality from actor's viewpoint</td><td>Always actor-initiated; describes WHAT not HOW</td></tr>
+        <tr><td><strong>Actor</strong></td><td>External entity that interacts with system</td><td>Can be person, device, or another system</td></tr>
+        <tr><td><strong>«include»</strong></td><td>Mandatory shared behavior extracted into reusable use case</td><td>Always executes; base depends on included</td></tr>
+        <tr><td><strong>«extend»</strong></td><td>Optional/conditional behavior added to a base use case</td><td>Conditional; base is independent</td></tr>
+        <tr><td><strong>Generalization</strong></td><td>Child use case inherits and specializes parent</td><td>Like class inheritance for use cases</td></tr>
+        <tr><td><strong>Scenario</strong></td><td>One specific execution trace of a use case</td><td>Concrete, with specific values and order</td></tr>
+        <tr><td><strong>Sequence Diagram</strong></td><td>Shows objects and time-ordered messages between them</td><td>Each use case needs ≥1 sequence diagram</td></tr>
+        <tr><td><strong>Activity Diagram</strong></td><td>Flowchart-like diagram with guards, forks, and joins</td><td>Supports parallel concurrent activities</td></tr>
+        <tr><td><strong>Swimlane</strong></td><td>Activity diagram partitioned by responsible class/actor</td><td>Shows WHO does each activity</td></tr>
+        <tr><td><strong>Synchronization Bar</strong></td><td>Fork: one → many; Join: many → one (wait all)</td><td>Models concurrency in activity diagrams</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="divider"/>
+
+<!-- ══════════ QUIZ ══════════ -->
+<section id="quiz">
+  <div class="section-label">Self-Test</div>
+  <h2>Practice Quiz</h2>
+  <div id="quiz-section">
+    <div id="quiz-container"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <button class="quiz-btn" onclick="nextQuestion()" id="quiz-next" style="display:none">Next Question →</button>
+    <span class="quiz-score" id="quiz-score"></span>
+  </div>
+</section>
+
+</div><!-- /content -->
+</main>
+
+<script>
+// ── Active nav link on scroll ──────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('nav#sidebar a');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(`nav#sidebar a[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => observer.observe(s));
+
+// ── Quiz ───────────────────────────────────────────────────────
+const questions = [
+  {
+    q: "Which use case relationship is ALWAYS executed (mandatory), never optional?",
+    opts: ["«extend»", "Generalization", "«include»", "Association"],
+    ans: 2,
+    exp: "«include» represents mandatory shared behavior that is ALWAYS executed. «extend» is optional/conditional."
+  },
+  {
+    q: "In which direction does the «extend» arrow point?",
+    opts: [
+      "From base use case → extending use case",
+      "From extending use case → base use case",
+      "Bidirectional between both use cases",
+      "From actor → use case"
+    ],
+    ans: 1,
+    exp: "The «extend» arrow goes FROM the extending use case TO the base use case — opposite to «include»."
+  },
+  {
+    q: "An activity diagram's synchronization bar (FORK) does which of the following?",
+    opts: [
+      "Merges multiple flows into one",
+      "Represents a decision with guards",
+      "Splits one flow into multiple parallel flows",
+      "Marks the end of an activity"
+    ],
+    ans: 2,
+    exp: "A Fork synchronization bar splits a single flow into MULTIPLE parallel (concurrent) flows. A Join does the reverse."
+  },
+  {
+    q: "Which type of sequence diagram message does NOT block the caller?",
+    opts: [
+      "Synchronous message (filled arrow)",
+      "Return message (dashed arrow)",
+      "Asynchronous message (half-arrow)",
+      "Object creation message"
+    ],
+    ans: 2,
+    exp: "Asynchronous messages (half-arrow) do NOT block the caller — the caller continues executing immediately after sending."
+  },
+  {
+    q: "What do swimlanes in an activity diagram represent?",
+    opts: [
+      "Sequential steps of a single object",
+      "Time boundaries between phases",
+      "Responsibilities partitioned by class or actor",
+      "Guard conditions on transitions"
+    ],
+    ans: 2,
+    exp: "Swimlanes are vertical zones that show which class/actor is responsible for each activity — they answer WHO does each step."
+  },
+  {
+    q: "In OO modeling, what is the purpose of a USE CASE?",
+    opts: [
+      "To show the internal class structure of the system",
+      "To describe what the system does for actors (its functionality)",
+      "To show the time sequence of messages between objects",
+      "To show how objects change state over time"
+    ],
+    ans: 1,
+    exp: "A use case focuses on functionality — what a system does for its users/actors. It describes WHAT, not HOW."
+  },
+  {
+    q: "Which of these best describes the difference between a SCENARIO and a SEQUENCE DIAGRAM?",
+    opts: [
+      "They are identical — just different names for the same thing",
+      "A scenario is abstract; a sequence diagram is concrete",
+      "A scenario is one specific execution trace; a sequence diagram is an abstraction of scenarios",
+      "A scenario shows parallel activities; a sequence diagram shows sequential only"
+    ],
+    ans: 2,
+    exp: "A scenario is ONE specific execution (concrete values/order). A sequence diagram abstracts multiple scenarios into a general pattern."
+  }
+];
+
+let current = 0, score = 0, answered = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = `
+    <div class="quiz-q">${current + 1} / ${questions.length} — ${q.q}</div>
+    <ul class="quiz-options">
+      ${q.opts.map((o, i) => `<li onclick="answer(${i})" id="opt-${i}">${String.fromCharCode(65+i)}. ${o}</li>`).join('')}
+    </ul>`;
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-next').style.display = 'none';
+  document.getElementById('quiz-score').textContent = `Score: ${score}/${current}`;
+  answered = false;
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.quiz-options li');
+  opts.forEach((el, i) => {
+    if (i === q.ans) el.classList.add('correct');
+    else if (i === idx && i !== q.ans) el.classList.add('wrong');
+  });
+  if (idx === q.ans) {
+    score++;
+    document.getElementById('quiz-feedback').style.color = 'var(--accent3)';
+    document.getElementById('quiz-feedback').textContent = '✓ Correct! ' + q.exp;
+  } else {
+    document.getElementById('quiz-feedback').style.color = '#f87171';
+    document.getElementById('quiz-feedback').textContent = '✗ Incorrect. ' + q.exp;
+  }
+  document.getElementById('quiz-score').textContent = `Score: ${score}/${current + 1}`;
+  if (current < questions.length - 1)
+    document.getElementById('quiz-next').style.display = 'inline-block';
+  else
+    document.getElementById('quiz-feedback').textContent += `  |  Final score: ${score}/${questions.length}`;
+}
+
+function nextQuestion() {
+  current++;
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
